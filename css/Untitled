@@ -1,0 +1,19 @@
+/* TỐI ƯU CHO THIẾT BỊ MÀN HÌNH LỚN NHƯ IPAD HOẶC ĐIỆN THOẠI GẬP */
+@media (min-width: 481px) and (min-height: 600px) {
+    #game-container {
+        border-radius: 40px;
+        height: 92vh;
+        max-height: 820px;
+        border: 8px solid #263238;
+    }
+}
+
+/* TỐI ƯU CHO CÁC DÒNG ĐIỆN THOẠI CŨ MÀN HÌNH NGẮN (Ví dụ iPhone SE) */
+@media (max-height: 667px) {
+    .logo-container { margin-bottom: 20px; }
+    .logo-emoji { font-size: 60px; }
+    .game-title { font-size: 30px; }
+    .question-text-box { font-size: 34px; padding: 10px; }
+    .btn-option { height: 65px; font-size: 28px; }
+    .visual-item { font-size: 30px; }
+}

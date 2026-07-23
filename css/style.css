@@ -1,0 +1,1047 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+}
+
+body {
+    font-family: 'Montserrat', 'Comic Sans MS', 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #A8F0FF 0%, #D4FAFF 100%);
+    height: 100dvh; /* Đổi sang dvh để tự co giãn theo thanh điều hướng Android */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+#game-container {
+    width: 100%;
+    max-width: 480px;
+    height: 100dvh; /* Đổi từ 100% sang 100dvh */
+    max-height: 100dvh; /* Đổi từ 850px cố định sang max-height động */
+    background: #FFFFFF;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+    display: flex; /* Bổ sung flex để quản lý các thành phần bên trong */
+    flex-direction: column;
+}
+
+.game-screen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 18px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease-in-out;
+    background: linear-gradient(180deg, #FFF9E6 0%, #FFFDF5 100%);
+}
+
+.game-screen.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* GIAO DIỆN SẢNH CHỜ MỚI CHUẨN TRẺ EM */
+#screen-start {
+    justify-content: flex-start;
+    background: linear-gradient(180deg, #E0F7FA 0%, #FFF9E6 100%);
+}
+
+.lobby-header {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    margin-bottom: 12px;
+}
+
+.coin-badge {
+    background: #FFF9C4;
+    color: #F57F17;
+    font-weight: 900;
+    font-size: 18px;
+    padding: 8px 16px;
+    border-radius: 50px;
+    border: 3px solid #FBC02D;
+    box-shadow: 0 4px 0 #F57F17;
+}
+
+.high-score-badge {
+    background: #FFF3E0;
+    color: #E65100;
+    font-weight: bold;
+    padding: 8px 16px;
+    border-radius: 50px;
+    font-size: 16px;
+    border: 3px solid #FFB74D;
+    box-shadow: 0 4px 0 #E65100;
+}
+
+/* CHUỒNG THÚ CƯNG 🦖 */
+.pet-room-box {
+    background: #FFFFFF;
+    width: 100%;
+    height: 180px;
+    border-radius: 24px;
+    border: 5px solid #81C784;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 14px;
+    box-shadow: inset 0 5px 10px rgba(0,0,0,0.05);
+}
+
+.pet-avatar {
+    font-size: 34px;
+    z-index: 2;
+    cursor: pointer;
+}
+
+.pet-speech {
+    position: absolute;
+    top: 10px;
+    background: #37474F;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: bold;
+    text-align: center;
+}
+
+.pet-speech::after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-width: 8px 8px 0;
+    border-style: solid;
+    border-color: #37474F transparent;
+}
+
+.pet-status-bar {
+    width: 80%;
+    display: flex;
+    align-items: center;
+    margin-top: 10px;
+    gap: 8px;
+}
+
+.status-label {
+    font-size: 13px;
+    font-weight: 900;
+    color: #2E7D32;
+}
+
+/* KHUNG THANH TIẾN TRÌNH CHUNG CHUẨN DI ĐỘNG */
+.progress-bar-container {
+    flex: 1;
+    height: 16px;
+    background: #E0E0E0;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 2px solid #BDBDBD;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* CỬA HÀNG BÁCH HÓA PET SHOP 🛒 */
+.pet-shop-box {
+    background: #FFFDF7;
+    width: 100%;
+    border-radius: 24px;
+    border: 4px dashed #FFB74D;
+    padding: 12px;
+    margin-bottom: 20px;
+}
+
+.shop-title {
+    text-align: center;
+    font-weight: 900;
+    color: #E65100;
+    font-size: 15px;
+    margin-bottom: 10px;
+}
+
+.shop-items-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.btn-shop-item {
+    background: #FFFFFF;
+    border: 3px solid #FFE0B2;
+    border-radius: 16px;
+    padding: 8px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #FFB74D;
+}
+
+.item-icon { font-size: 32px; }
+.item-name { font-size: 13px; font-weight: bold; color: #424242; margin: 4px 0; }
+.item-cost { font-size: 12px; font-weight: 900; color: #E65100; }
+
+/* HIỆU ỨNG NÚT BẤM 3D */
+.effect-3d {
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.effect-3d:active {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 currentColor !important;
+}
+
+.btn-primary {
+    background: #4CAF50;
+    color: white;
+    border: none;
+    padding: 16px 20px;
+    font-size: 20px;
+    font-weight: 900;
+    border-radius: 20px;
+    cursor: pointer;
+    width: 100%;
+    box-shadow: 0 6px 0 #388E3C, 0 10px 15px rgba(0,0,0,0.1);
+}
+
+.btn-secondary {
+    background: #FF9800;
+    color: white;
+    border: none;
+    padding: 14px 20px;
+    font-size: 18px;
+    font-weight: bold;
+    border-radius: 20px;
+    cursor: pointer;
+    width: 100%;
+    box-shadow: 0 6px 0 #F57C00, 0 10px 15px rgba(0,0,0,0.1);
+}
+
+/* THANH TRẠNG THÁI MÀN HÌNH CHƠI GAME */
+.game-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.score-box {
+    background: #E3F2FD;
+    color: #0D47A1;
+    font-size: 16px;
+    font-weight: 900;
+    padding: 6px 14px;
+    border-radius: 50px;
+    border: 3px solid #90CAF9;
+}
+
+.live-coins-box {
+    background: #FFFDE7;
+    color: #F57F17;
+    font-size: 16px;
+    font-weight: 900;
+    padding: 6px 14px;
+    border-radius: 50px;
+    border: 3px solid #FFF59D;
+}
+
+.hearts-box {
+    font-size: 22px;
+    letter-spacing: 2px;
+}
+
+.btn-icon {
+    background: #FFF;
+    border: 3px solid #CFD8DC;
+    font-size: 20px;
+    padding: 4px 10px;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #B0BEC5;
+}
+
+/* THANH TIẾN TRÌNH VÒNG CHƠI */
+.level-progress-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    background: #F5F5F5;
+    padding: 6px 12px;
+    border-radius: 12px;
+    border: 2px solid #E0E0E0;
+}
+
+#level-title-display {
+    font-size: 14px;
+    font-weight: 900;
+    color: #00838F;
+}
+
+/* BẢNG CÂU HỎI VÀ ĐÁP ÁN */
+.game-board {
+    flex: 1;
+    background: #FFFFFF;
+    border-radius: 32px;
+    border: 6px solid #4DD0E1;
+    box-shadow: inset 0 6px 10px rgba(0,0,0,0.05);
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    margin-bottom: 16px;
+}
+
+.visual-area {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    align-content: center;
+    justify-items: center;
+    padding: 5px;
+}
+
+.visual-item {
+    font-size: 36px;
+    animation: popup 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+/* TRẠNG THÁI QUẢ TÁO BỊ TRỪ KHỎI PHÉP TÍNH DÀNH CHO LEVEL 2 */
+.visual-item.faded {
+    opacity: 0.25;
+    transform: scale(0.85);
+    filter: grayscale(80%);
+    position: relative;
+}
+
+.question-text-box {
+    text-align: center;
+    background: #FFF59D;
+    border: 3px dashed #FBC02D;
+    border-radius: 20px;
+    padding: 12px;
+    font-size: 38px;
+    font-weight: 900;
+    color: #263238;
+}
+
+.options-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 6px;
+}
+
+.btn-option {
+    background: #2196F3;
+    color: white;
+    border: none;
+    height: 75px;
+    font-size: 34px;
+    font-weight: 900;
+    border-radius: 22px;
+    cursor: pointer;
+    box-shadow: 0 8px 0 #1976D2, 0 12px 15px rgba(0,0,0,0.15);
+}
+
+.btn-option.correct {
+    background: #4CAF50 !important;
+    box-shadow: 0 8px 0 #388E3C !important;
+}
+
+.btn-option.incorrect {
+    background: #F44336 !important;
+    box-shadow: 0 8px 0 #D32F2F !important;
+}
+
+/* MÀN HÌNH KẾT THÚC */
+#screen-result {
+    justify-content: center;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(5px);
+}
+
+.result-card {
+    background: white;
+    width: 90%;
+    border-radius: 32px;
+    padding: 24px;
+    text-align: center;
+    border: 6px solid #FFD54F;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+}
+
+.result-icon { font-size: 65px; margin-bottom: 8px; }
+.result-title { font-size: 28px; color: #FF8F00; font-weight: 900; margin-bottom: 16px; }
+.final-score-text { font-size: 22px; font-weight: bold; color: #37474F; margin-bottom: 6px; }
+.final-coins-text { font-size: 20px; font-weight: 900; color: #F57F17; margin-bottom: 12px; }
+
+#new-record-text {
+    background: #FFEB3B;
+    color: #E65100;
+    display: inline-block;
+    padding: 6px 16px;
+    border-radius: 50px;
+    font-weight: 900;
+    font-size: 15px;
+    margin-bottom: 20px;
+    border: 2px solid #F57C00;
+}
+
+.hidden { display: none !important; }
+/* NÚT LOA HƯỚNG DẪN HOẠT HÌNH CHO BÉ */
+.btn-speaker-lobby {
+    background: #FFEB3B;
+    border: 3px solid #FBC02D;
+    color: #E65100;
+    font-weight: 900;
+    padding: 6px 14px;
+    border-radius: 50px;
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #F57C00;
+    margin-top: 5px;
+    z-index: 5;
+    animation: pulse-slow 1.5s infinite;
+}
+/* TÍNH NĂNG MỚI: SẢNH CHỌN MÔN HỌC */
+.subject-menu-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    width: 100%;
+    margin-top: 20px;
+}
+
+.btn-subject {
+    border: none;
+    border-radius: 28px;
+    padding: 24px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+}
+
+.card-math {
+    background: linear-gradient(135deg, #FF7043 0%, #FF5722 100%);
+    color: white;
+    box-shadow: 0 8px 0 #D84315;
+}
+
+.card-alpha {
+    background: linear-gradient(135deg, #26A69A 0%, #00796B 100%);
+    color: white;
+    box-shadow: 0 8px 0 #004D40;
+}
+
+.subj-icon { font-size: 50px; margin-bottom: 10px; }
+.subj-name { font-size: 16px; font-weight: 900; letter-spacing: 1px; }
+
+/* GIAO DIỆN DANH SÁCH BÀI HỌC */
+.section-title {
+    text-align: center;
+    font-size: 22px;
+    color: #004D40;
+    font-weight: 900;
+    margin-bottom: 15px;
+}
+
+.lessons-list-scroll {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.lesson-group-card {
+    background: white;
+    border: 3px solid #B2DFDB;
+    border-radius: 20px;
+    padding: 14px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #80CBC4;
+    text-align: left;
+}
+
+.lesson-group-card.active-study {
+    border-color: #00796B;
+    background: #E0F2F1;
+}
+
+.lesson-card-title {
+    font-size: 15px;
+    font-weight: 900;
+    color: #00695C;
+    margin-bottom: 4px;
+}
+
+.lesson-card-desc {
+    font-size: 12px;
+    color: #546E7A;
+}
+
+/* PHÒNG HỌC LÝ THUYẾT */
+.classroom-board {
+    flex: 1;
+    background: white;
+    border-radius: 24px;
+    border: 5px solid #26A69A;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+}
+
+.classroom-tip {
+    font-size: 12px;
+    text-align: center;
+    color: #00796B;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.letters-study-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr); /* Đổi từ 3 thành 4 cột cho 29 chữ phẳng */
+    gap: 8px; /* Thu nhỏ khoảng cách một chút */
+    margin-bottom: 15px;
+    max-height: 380px; /* Bổ sung cuộn nếu màn hình ngắn */
+    overflow-y: auto;
+    padding: 5px;
+}
+
+.btn-study-letter {
+    background: #E0F2F1;
+    border: 3px solid #80CBC4;
+    color: #004D40;
+    height: 50px; /* Hạ chiều cao từ 65px xuống 50px cho vừa màn hình */
+    font-size: 22px; /* Thu nhỏ font chữ một chút */
+    font-weight: 900;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #80CBC4;
+}
+
+.btn-study-letter.studied {
+    background: #FFF59D !important;
+    border-color: #FBC02D !important;
+    box-shadow: 0 4px 0 #FBC02D !important;
+}
+
+/* THẺ PHÓNG TO HỌC CHỮ CÁI TRỰC QUAN */
+.letter-preview-card {
+    background: linear-gradient(135deg, #FFFDE7 0%, #FFF9C4 100%);
+    border: 3px dashed #FBC02D;
+    border-radius: 20px;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    animation: popup 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+#preview-big-char { font-size: 55px; font-weight: 900; color: #E65100; }
+#preview-example-text { font-size: 22px; font-weight: 900; color: #37474F; }
+
+/* KHÓA NÚT CHƠI KIỂM TRA KHI CHƯA HỌC XONG */
+.btn-primary.locked {
+    background: #B0BEC5 !important;
+    box-shadow: 0 6px 0 #78909C, 0 10px 15px rgba(0,0,0,0.1) !important;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+/* VÙNG ĐỒ HOẠ MINI-GAME TIẾNG VIỆT */
+.visual-area-viet {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.viet-game-object {
+    font-size: 100px;
+    position: relative;
+    margin-bottom: 10px;
+    animation: bounce-slow 2s infinite;
+}
+
+.viet-hidden-letter {
+    position: absolute;
+    top: 25px;
+    left: 25px;
+    font-size: 32px;
+    font-weight: 900;
+    color: #FF5722;
+    background: rgba(2xff, 255, 255, 0.85);
+    border: 2px dashed #FF5722;
+    border-radius: 50px;
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.font-medium { font-size: 26px !important; }
+/* ĐỊNH DẠNG LƯỚI CHỮ 5 QUẢ HOÀN HẢO KHÔNG CẦN CUỘN KÉO */
+.letters-study-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr); /* Đưa về 3 cột bản lớn */
+    gap: 16px;
+    margin-top: 20px;
+    margin-bottom: 20px;
+    justify-content: center;
+    align-content: center;
+}
+
+.btn-study-letter {
+    background: #FFFDF0;
+    border: 4px solid #4DB0E6;
+    color: #0288D1;
+    height: 90px; /* Tăng chiều cao lên 90px bản lớn siêu kích thích xúc giác */
+    font-size: 38px; /* Chữ cái to rõ nét */
+    font-weight: 900;
+    border-radius: 24px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #0288D1;
+}
+
+.btn-study-letter.studied {
+    background: #C8E6C9 !important;
+    border-color: #4CAF50 !important;
+    box-shadow: 0 6px 0 #388E3C !important;
+    color: #1B5E20;
+}
+
+/* HỆ THỐNG CỬA SỔ POPUP PHÓNG TO CHỮ CÁI CHUẨN ĐẸP CAO CẤP */
+.custom-modal-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(180deg, #FFFDE7 0%, #FFF9C4 100%);
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-card {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between; /* Đẩy thanh điều hướng xuống đáy sát nút quay lại */
+    align-items: center;
+    padding: 24px 16px;
+    text-align: center;
+}
+
+/* CHỮ CÁI SIÊU KHỔNG LỒ CAO TO: PHÓNG TO NẨY 1 LẦN RỒI DỪNG IM PHĂNG PHẮC */
+#modal-big-char {
+    font-size: 200px; /* Phóng đại kịch trần lên 200px */
+    font-weight: 900;
+    margin-top: 20px;
+    line-height: 1;
+    animation: popup-once 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards, rainbow-text 4s linear infinite;
+    text-shadow: 0 10px 0 rgba(0,0,0,0.05);
+}
+
+/* Hiệu ứng nẩy ra đúng 1 lần rồi dừng im vĩnh viễn */
+@keyframes popup-once {
+    0% { transform: scale(0.3); opacity: 0; }
+    70% { transform: scale(1.1); }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+#modal-tip-text {
+    font-size: 18px;
+    font-weight: 900;
+    color: #004D40;
+    background: #E0F2F1;
+    padding: 6px 20px;
+    border-radius: 50px;
+    border: 2px dashed #26A69A;
+    margin-bottom: 10px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+#modal-tip-text {
+    font-size: 20px;
+    font-weight: 900;
+    color: #37474F;
+    margin-bottom: 25px;
+}
+
+/* ====================================================
+   BỘ KHUNG CSS HOÀN CHỈNH CHO THANH ĐIỀU HƯỚNG ĐÁY POPUP
+   ==================================================== */
+
+/* KHUNG CHỨA TOÀN BỘ THANH ĐIỀU HƯỚNG DƯỚI ĐÁY MÀN HÌNH */
+.shortcut-navigation-wrapper {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.85); /* Nền trắng trong suốt tạo độ sang trọng */
+    border-radius: 24px;
+    border: 3px dashed #26A69A; /* Viền nét đứt hoạt hình màu xanh ngọc */
+    padding: 12px 10px;
+    margin-bottom: 15px;
+    box-shadow: inset 0 4px 6px rgba(0,0,0,0.02);
+}
+
+/* DÒNG CHỮ TIÊU ĐỀ HƯỚNG DẪN BÉ BẤM CHUYỂN CHỮ */
+.shortcut-title {
+    font-size: 14px;
+    font-weight: 900;
+    color: #004D40;
+    margin-bottom: 10px;
+    text-align: center;
+}
+
+/* KHỐI LƯỚI XẾP HÀNG NGANG CÁC NÚT BẤM CHỮ CÁI */
+.shortcut-buttons-grid {
+    display: flex;
+    justify-content: center; /* Căn giữa các nút bấm ra giữa màn hình */
+    align-items: center;
+    gap: 10px; /* Tạo khoảng cách an toàn 10px giữa các nút để tay bé không bấm nhầm */
+    width: 100%;
+}
+
+/* ĐỊNH DẠNG TỪNG NÚT CHỮ CÁI NHỎ DƯỚI ĐÁY */
+.btn-shortcut-item {
+    background: #E0F2F1;
+    border: 3px solid #4DB0E6;
+    color: #0288D1;
+    width: 52px; /* Kích cỡ 52px vừa vặn hoàn hảo cho ngón tay bé */
+    height: 52px;
+    font-size: 24px; /* Chữ cái hiện rõ nét */
+    font-weight: 900;
+    border-radius: 16px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #0288D1; /* Tạo hiệu ứng nút bấm nổi 3D */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: all 0.1s ease;
+}
+
+/* TRẠNG THÁI NÚT ĐANG ĐƯỢC CHỌN XEM (CHỮ CÁI KHỔNG LỒ HIỆN TẠI) */
+.btn-shortcut-item.active-now {
+    background: #FFF59D !important; /* Đổi sang màu nền vàng rực rỡ */
+    border-color: #FBC02D !important;
+    box-shadow: 0 4px 0 #F57C00 !important;
+    color: #E65100; /* Chữ màu cam đậm */
+    transform: scale(1.05); /* Phóng to nhẹ để báo hiệu bé đang học chữ này */
+}
+/* ĐỊNH DẠNG CÁC KHỐI CHỮ KÉO ĐI (DRAGGABLE BLOCKS) */
+.drag-options-layout {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.draggable-letter-block {
+    background: #2196F3;
+    color: white;
+    height: 75px;
+    font-size: 34px;
+    font-weight: 900;
+    border-radius: 22px;
+    cursor: grab; /* Đổi con trỏ chuột sang hình bàn tay bốc nắm */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 8px 0 #1976D2, 0 12px 15px rgba(0,0,0,0.15);
+    touch-action: none; /* Cấm trình duyệt tự cuộn trang khi bé đang kéo vuốt chữ */
+    user-select: none;
+}
+
+.draggable-letter-block:active {
+    cursor: grabbing;
+    opacity: 0.7;
+    transform: scale(0.95);
+}
+
+/* HIỆU ỨNG VÙNG THẢ HỘP QUÀ KHI CHỮ BAY VÀO */
+.viet-game-object.target-zone {
+    border: 4px dashed transparent;
+    border-radius: 32px;
+    padding: 10px;
+    transition: all 0.2s ease;
+}
+
+.viet-game-object.drag-over-active {
+    border-color: #009688;
+    background: #E0F2F1;
+    transform: scale(1.15); /* Phình to hộp quà lên khi bé kéo chữ đè lên trên */
+}
+
+/* Thêm hiệu ứng lắc nhẹ con mắt gọi mời bé bấm nghe lại */
+#modal-big-char {
+    cursor: pointer;
+    position: relative;
+}
+#modal-big-char::after {
+    content: '👆';
+    position: absolute;
+    top: -10px;
+    right: -20px;
+    font-size: 24px;
+    animation: bounce-slow 1s infinite;
+}
+/* ====================================================
+   BỘ KHUNG CSS HOÀN CHỈNH CHO GIAO DIỆN KÉO THẢ CHỮ CÁI
+   ==================================================== */
+
+/* 1. XẾP HÀNG NGANG ĐỀU CHO 3 KHỐI CHỮ CÁI DƯỚI ĐÁY */
+.drag-options-layout {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important; /* Chia đều thành 3 cột nằm ngang */
+    gap: 14px !important; /* Tạo khoảng cách an toàn 14px giữa các khối chữ */
+    width: 100%;
+    margin-top: 15px;
+    padding: 0 10px;
+}
+
+/* 2. TRANG TRÍ TỪNG KHỐI CHỮ KÉO ĐI BẢN LỚN HOẠT HÌNH */
+.draggable-letter-block {
+    background: #2196F3 !important; /* Đổi sang màu xanh dương rực rỡ thu hút */
+    color: white !important;
+    height: 75px !important; /* Chiều cao 75px bản lớn vừa vặn ngón tay của bé */
+    font-size: 36px !important; /* Chữ cái hiện siêu to, rõ nét */
+    font-weight: 900 !important;
+    border-radius: 22px !important;
+    cursor: grab; /* Biến con trỏ thành hình bàn tay nắm bốc chữ */
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    box-shadow: 0 8px 0 #1976D2, 0 12px 15px rgba(0,0,0,0.15) !important; /* Tạo hiệu ứng khối nổi 3D */
+    touch-action: none !important; /* Ngăn trình duyệt tự cuộn màn hình khi tay bé đang kéo vuốt */
+    user-select: none !important;
+}
+
+/* 3. HIỆU ỨNG ĐỔI MÀU VÀ CO NHẸ KHI BÉ CHẠM VÀO ĐỂ KÉO ĐI */
+.draggable-letter-block:active {
+    cursor: grabbing;
+    opacity: 0.8;
+    background: #1E88E5 !important;
+    transform: scale(0.95);
+}
+
+/* 4. ĐỊNH DẠNG VÙNG THẢ HỘP QUÀ KHI CHỮ CHẠM VÀO */
+.viet-game-object.target-zone {
+    font-size: 110px !important; /* Phóng to biểu tượng hộp quà lên 110px */
+    border: 4px dashed transparent;
+    border-radius: 32px;
+    padding: 10px;
+    transition: all 0.2s ease;
+}
+
+/* Hộp quà phình to lên 1.15 lần đầy kích thích khi bé kéo chữ đè lên trên */
+.viet-game-object.drag-over-active {
+    border-color: #009688 !important;
+    background: #E0F2F1 !important;
+    transform: scale(1.15) !important; 
+}
+/* TÍNH NĂNG MỚI: HIỆU ỨNG NHẬN BIẾT KHỐI CHỮ KÉO THẢ SAI */
+.draggable-letter-block.incorrect-block {
+    background: #F44336 !important; /* Đổi sang màu đỏ cảnh báo */
+    box-shadow: 0 4px 0 #D32F2F !important;
+    opacity: 0.3 !important; /* Làm mờ hẳn đi 30% */
+    cursor: not-allowed !important; /* Khóa con trỏ chuột chống kéo lại */
+    pointer-events: none !important; /* Khóa hoàn toàn chức năng chạm cảm ứng di động */
+    transform: scale(0.9) !important;
+    transition: all 0.3s ease;
+}
+
+/* KHU VỰC CHỨA 2 NÚT BẤM FOOTER PHÒNG LÝ THUYẾT */
+.classroom-action-footer {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    margin-top: 10px;
+}
+/* ====================================================
+   GÓI ĐỒ HỌA HOẠT HÌNH CAO CẤP CHO SẢNH CHỌN MÔN
+   ==================================================== */
+
+/* ĐỔI MÀU NỀN CẦU VỒNG DỊU MÁT CHO SẢNH CHÍNH */
+#screen-subject {
+    background: linear-gradient(180deg, #B3E5FC 0%, #E1F5FE 100%) !important;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around; /* Phân bổ đều các cụm từ trên xuống dưới */
+    align-items: center;
+    padding: 30px 20px !important;
+}
+/* 2. PHÒNG LOGO VÀ CHỮ: PHÓNG TO KỊCH TRẦN VÀ KHÓA TRỤC GIỮA */
+.logo-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    width: 100%;
+    margin-top: 15px;      /* Khoảng cách an toàn phía trên đỉnh */
+    margin-bottom: 15px;   /* Khoảng cách an toàn với nút bấm phía dưới */
+}
+
+/* PHÓNG TO KHỦNG LONG REX LÊN 2.5 LẦN */
+.logo-rex-wrapper {
+    position: relative;
+    display: inline-block;
+    margin-bottom: 20px;   /* Đẩy chữ tiêu đề dịch xuống dưới một chút */
+}
+
+.logo-emoji {
+    font-size: 110px !important; /* Tăng kích cỡ chú khủng long lên 110px siêu khổng lồ */
+    display: inline-block;
+    filter: drop-shadow(0 10px 0 rgba(0,0,0,0.06));
+}
+
+/* CHỮ TIÊU ĐỀ ĐỔ MÀU NỔI BẬT */
+.game-title {
+    font-size: 36px !important; /* Tăng từ 28px lên 36px siêu to rõ nét */
+    font-weight: 900 !important;
+    color: #01579B;
+    text-shadow: 0 4px 0 #FFF;
+    line-height: 1.3;
+    margin: 0 !important;
+    letter-spacing: 2px;
+}
+
+.highlight-title {
+    font-size: 42px !important; /* Chữ HỌC TẬP nổi bần bật hẳn lên */
+    color: #FF5722;
+    text-shadow: 0 4px 0 #FFF, 0 8px 15px rgba(255,87,34,0.3);
+}
+
+
+/* NÚT BẤM PHONG CÁCH KẸO DẺO NỔI KHỐI 3D DÀY DẶN */
+.animated-candy-btn {
+    border: 4px solid #263238 !important; /* Viền đen đậm phong cách truyện tranh comic */
+    border-radius: 32px !important;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+}
+
+.card-math.animated-candy-btn {
+    background: linear-gradient(135deg, #FF8A65 0%, #FF5722 100%) !important;
+    box-shadow: 0 10px 0 #D84315, 0 15px 20px rgba(0,0,0,0.15) !important;
+}
+
+.card-alpha.animated-candy-btn {
+    background: linear-gradient(135deg, #4DB6AC 0%, #009688 100%) !important;
+    box-shadow: 0 10px 0 #00695C, 0 15px 20px rgba(0,0,0,0.15) !important;
+}
+
+/* Hiệu ứng đàn hồi viên kẹo dẻo khi ngón tay bé chạm đè vào nút bấm */
+.animated-candy-btn:active {
+    transform: scale(0.9) translateY(6px) !important;
+    box-shadow: 0 4px 0 #263238, 0 6px 10px rgba(0,0,0,0.2) !important;
+}
+
+/* VỆT SÁNG QUÉT QUA BỀ MẶT NÚT CỰC KỲ SANG TRỌNG */
+.btn-shine {
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 50%;
+    height: 100%;
+    background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.4) 50%, rgba(255,255,255,0) 100%);
+    transform: skewX(-25deg);
+    animation: shine-sweep 3s infinite;
+}
+
+@keyframes shine-sweep {
+    0% { left: -100%; }
+    30% { left: 150%; }
+    100% { left: 150%; }
+}
+
+/* ĐỊNH DẠNG CÁC ĐÁM MÂY LƠ LỬNG */
+.cloud {
+    position: absolute;
+    font-size: 45px;
+    opacity: 0.25;
+    user-select: none;
+    pointer-events: none;
+}
+.cloud-1 { top: 10%; animation: cloud-float 25s linear infinite; }
+.cloud-2 { top: 25%; animation: cloud-float 35s linear infinite reverse; }
+.cloud-3 { top: 40%; animation: cloud-float 20s linear infinite; }
+
+@keyframes cloud-float {
+    0% { transform: translateX(-150px); }
+    100% { transform: translateX(500px); }
+}
+
+
+/* 3. ĐIỀU CHỈNH QUỸ ĐẠO BONG BÓNG CHỮ PHUN RA TO HƠN */
+.bubble-text {
+    position: absolute;
+    font-size: 24px; /* Tăng cỡ chữ bong bóng */
+    font-weight: 900;
+    background: white;
+    border: 3px solid #263238;
+    width: 42px; /* Phình to bong bóng lên 42px */
+    height: 42px;
+    border-radius: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 0 #263238;
+    opacity: 0;
+}
+/* Quỹ đạo bay rộng rãi cân đối ôm trọn bạn Rex khổng lồ */
+.b1 { top: -20px; left: -35px; animation: bubble-up-new 3s infinite 0s; color: #E91E63; }
+.b2 { top: -50px; left: 35px; animation: bubble-up-new 3s infinite 1s; color: #2196F3; }
+.b3 { top: -20px; left: 105px; animation: bubble-up-new 3s infinite 2s; color: #4CAF50; }
+
+@keyframes bubble-up-new {
+    0% { transform: translateY(40px) scale(0.3); opacity: 0; }
+    50% { opacity: 1; }
+    100% { transform: translateY(-90px) scale(1.2); opacity: 0; }
+}
+
+/* 4. CĂN CHỈNH KHỐI MENU NÚT BẤM PHÍA DƯỚI ĐÁY CÂN ĐỐI */
+.subject-menu-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px; /* Tăng khoảng cách giữa 2 nút cho thoáng */
+    width: 100%;
+    max-width: 400px;
+    margin-bottom: 20px; /* Khoảng cách với đáy màn hình di động */
+}
